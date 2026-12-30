@@ -9,12 +9,12 @@
 
 ## 1. Overall Progress Dashboard
 
-**Overall Completion:** `5%` (`[█░░░░░░░░░]`) — *M0 at 85% (just commit M0 to GitHub & start M1!)*
+**Overall Completion:** `10%` (`[█░░░░░░░░░]`) — *M0 Complete! M1 in progress (`15%`).*
 
 | Module | Name | Est. Hours | Target Week | Status | Completion |
 | :--- | :--- | :---: | :---: | :--- | :---: |
-| **M0** | Foundation, Structure & Shared Contracts | 10 hrs | Week 1 | `In Progress` | `85%` |
-| **M1** | Safe Ingestion, Static Indexer & PDF Parser (`ai/core/`) | 20 hrs | Weeks 1–2 | `Not Started` | `0%` |
+| **M0** | Foundation, Structure & Shared Contracts | 10 hrs | Week 1 | `Done` | `100%` |
+| **M1** | Safe Ingestion, Static Indexer & PDF Parser (`ai/core/`) | 20 hrs | Weeks 1–2 | `In Progress` | `20%` |
 | **M2** | LLM Adapter, Prompts & Mode A Pipeline (`ai/core/`) | 28 hrs | Weeks 3–4 | `Not Started` | `0%` |
 | **M3** | Mode B (JD/Interview) & Golden Evals *(Phase 0 Done)* | 20 hrs | Week 5 | `Not Started` | `0%` |
 | **M4** | Python Engine Service Wrapper (`ai/app/` — FastAPI + Redis Worker) | 15 hrs | Week 6 | `Not Started` | `0%` |
@@ -59,14 +59,14 @@ Working after a full day job breaks down when you waste the first 45 minutes dec
 
 ### M0 — Foundation, Structure & Shared Contracts
 - **Goal:** Clean monorepo layout, env files, core deps installed, and shared contracts locked between TS (`server/`) and Python (`ai/`).
-- **Hours:** `10 hrs` (Week 1) · **Completion:** `85%`
+- **Hours:** `10 hrs` (Week 1) · **Completion:** `100%`
 - **Tasks:**
   - [x] `[YOU]` Finalize picks: **Prisma** (Supabase Postgres), **Next.js 16**, **NestJS 12 (Vitest)**, **Gemini API** (via `LiteLLM`), Tier-1 langs (**JS/TS + Python**).
   - [x] `[AI]` Create root `.gitignore` + `.env` / `.env.example` files across `server/`, `ai/`, `client/` (verified gitignored).
   - [x] `[AI]` Scaffold clean internal folder structure across `ai/`, `server/`, `client/`, `contracts/`, and `test/` (43 dirs).
   - [x] `[AI]` Author 4 shared JSON Schemas in `contracts/` (`job_request`, `stage_event`, `job_result`, `report`) + `README.md`.
   - [x] `[YOU]` Install all remaining `ai/` pipeline packages (`94` locked lines in `ai/requirements.txt` — `tree-sitter 0.27`, `tree-sitter-language-pack 2.3`, `networkx 3.7`, `pathspec 1.1`, `pymupdf 2.3`, `mistune 3.4`, `litellm 1.116`, `tenacity`, `jinja2`, `structlog`, `boto3`, `jsonschema`, `pytest`, `respx`, `ruff`). **All Python 3.14 wheels installed cleanly!**
-  - [ ] `[YOU]` Commit moved `docs/`, `.gitignore`, `contracts/`, and scaffolded `ai/`, `server/`, `client/`, `test/` to GitHub `main`.
+  - [x] `[YOU]` Commit moved `docs/`, `.gitignore`, `contracts/`, and scaffolded `ai/`, `server/`, `client/`, `test/` to GitHub `main`.
   - [ ] `[BOTH]` *(Deferred to M4)* Add `docker-compose.yml` for local Redis + MinIO (Postgres is already hosted on Supabase!).
 - **Milestone 0 Done When:** `ai/` deps install cleanly, M0 is committed to GitHub, and shared JSON Schemas exist in `contracts/`.
 
@@ -74,15 +74,16 @@ Working after a full day job breaks down when you waste the first 45 minutes dec
 
 ### M1 — Safe Ingestion, Static Repo Indexer & PDF Parser (`services/engine/core/`)
 - **Goal:** Turn any public GitHub URL, `.md` file, or JD PDF into clean, secret-free, structured ground-truth data — **zero LLM calls yet!**
-- **Hours:** `20 hrs` (Weeks 1–2) · **Completion:** `0%`
+- **Hours:** `20 hrs` (Weeks 1–2) · **Completion:** `20%`
 - **Tasks:**
-  - [ ] `[YOU]` Build safe shallow `git clone` (`shell=False`, `--depth 1`, `--no-recurse-submodules`, size/timeout caps, `try...finally` cleanup) + anti-SSRF URL validator.
-  - [ ] `[YOU]` Implement `.gitignore`-aware filter (`pathspec`) + hard ignores (lockfiles, binaries, `node_modules`, large files) + file line numbering helper.
-  - [ ] `[YOU]` Build secret redactor (drop `.env*`, mask regex + high-entropy keys → `[REDACTED_SECRET]`).
+  - [x] `[AI]` Define canonical `ai/core/schemas/inventory.py` Pydantic models (`FileEntry`, `Dependency`, `SymbolInfo`, `ImportEdge`, `MarkdownSection`, `RepoInventory`).
+  - [ ] `[YOU]` Build safe shallow `git clone` (`shell=False`, `--depth 1`, `--no-recurse-submodules`, size/timeout caps, `try...finally` cleanup) + anti-SSRF URL validator (`repo_fetcher.py`).
+  - [ ] `[YOU]` Implement `.gitignore`-aware filter (`pathspec`) + hard ignores (lockfiles, binaries, `node_modules`, large files) + file line numbering helper (`file_filter.py`).
+  - [ ] `[YOU]` Build secret redactor (drop `.env*`, mask regex + high-entropy keys → `[REDACTED_SECRET]`) (`secret_redactor.py`).
   - [ ] `[BOTH]` Write manifest parsers (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Dockerfile`).
   - [ ] `[YOU]` Integrate `tree-sitter` (JS/TS + Python) extracting symbols/imports/routes + graceful fallback for unsupported langs.
   - [ ] `[YOU]` Build `networkx` directed import graph, central-file ranking, cycle detection & topological ordering hint.
-  - [ ] `[AI]` Add `ingestion/pdf_parser.py` (`PyMuPDF`, `is_scanned_warning`) + `ingestion/md_parser.py` (`mistune`).
+  - [x] `[AI]` Add `ingestion/pdf_parser.py` (`PyMuPDF`, `is_scanned_warning`, edge stripping, caps) + `ingestion/md_parser.py` (`mistune` AST splitter) + unit tests (`test_doc_parsers.py`).
   - [ ] `[AI]` Create tiny unit-test fixture repos (TS, Python, secret-leak repo, Zip-Slip test) + `pytest` suite (`U1–U4`, `U8`, `S2–S3`).
   - [ ] `[YOU]` Wire thin `cli.py inspect <repo-or-md>` outputting `repo_inventory.json`.
 - **Milestone 1 Done When:** `cli.py inspect` runs on 3 real GitHub repos + 1 multi-column PDF JD and outputs accurate, secret-free `repo_inventory.json` & clean extracted JD text (with temp clone deleted!).
@@ -214,4 +215,5 @@ After every meaningful session or milestone:
 | :--- | :---: | :---: | :--- | :--- |
 | 2026-12-30 | Plan | — | All planning docs moved to `docs/`; created `implementation_plan.md` | Start **M0**: lock picks, init services, scaffold layout |
 | 2026-12-30 | M0 | — | Initialized `client/` (Next 16), `server/` (Nest 12 + Prisma), `ai/` (venv + FastAPI); root `.gitignore`; `.env`/`.env.example`; scaffolded 43 folders; created 4 `contracts/*.schema.json` files | `[YOU]` install remaining `ai/` packages + commit M0 |
-| 2026-12-30 | M0 | — | Installed all `ai/` pipeline deps (`94` locked in `requirements.txt`, Python 3.14 wheels clean!); reviewed `contracts/` + `ajv`/`jsonschema` | `[YOU]` commit & push M0 → start **M1** (`repo_fetcher.py` & `file_filter.py`) |
+| 2026-12-30 | M0 | — | Installed all `ai/` pipeline deps (`94` locked in `requirements.txt`, Python 3.14 wheels clean!); reviewed `contracts/` + `ajv`/`jsonschema` | `[YOU]` commit & push M0 → start **M1** |
+| 2026-12-30 | M0 → M1 | — | M0 committed! Added `folder_structure_guide.md`, `schemas/inventory.py`, `ingestion/pdf_parser.py`, `ingestion/md_parser.py`, and `tests/test_doc_parsers.py` | `[YOU]` build `repo_fetcher.py` (safe `git clone` + anti-SSRF) & `file_filter.py` |
