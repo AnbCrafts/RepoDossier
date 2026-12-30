@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repodossier.dev/contracts/report.schema.json",
+  "title": "DossierReport",
+  "description": "Canonical report.json stored in R2/S3. Powers the Next.js tabbed UI and deterministic Markdown rendering.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "pipeline_version",
+    "mode",
+    "perspective",
+    "source_fidelity",
+    "generated_at",
+    "executive_brief",
+    "project_analysis",
+    "modules",
+    "roadmap",
+    "markdown_files"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "pipeline_version": { "type": "string" },
+    "mode": { "type": "string", "enum": ["mode_a", "mode_b"] },
+    "perspective": { "type": "string", "enum": ["candidate", "interviewer"] },
+    "source_fidelity": { "type": "string", "enum": ["repo", "markdown_only"] },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "warnings": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "executive_brief": {
+      "type": "object",
+      "required": ["project_name", "one_line_summary", "top_five_takeaways"],
+      "properties": {
+        "project_name": { "type": "string" },
+        "one_line_summary": { "type": "string" },
+        "architecture_pattern": { "type": ["string", "null"] },
+        "architecture_mermaid": { "type": ["string", "null"] },
+        "top_five_takeaways": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "project_analysis": { "type": "object" },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "purpose", "status", "files"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "purpose": { "type": "string" },
+          "status": { "type": "string", "enum": ["complete", "incomplete", "unverified"] },
+          "evidence_type": { "type": "string", "enum": ["observed", "inferred", "missing_in_source"] },
+          "tech_stack": { "type": "array", "items": { "type": "string" } },
+          "files": { "type": "array", "items": { "type": "object" } },
+          "dependencies": { "type": "array", "items": { "type": "string" } },
+          "risks": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "roadmap": { "type": "object" },
+    "jd_alignment": { "type": ["object", "null"] },
+    "interview_questions": { "type": ["array", "null"], "items": { "type": "object" } },
+    "prep_guide": { "type": ["object", "null"] },
+    "markdown_files": {
+      "type": "object",
+      "description": "Map of filename (e.g. 00_executive_brief.md) to rendered Markdown string.",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

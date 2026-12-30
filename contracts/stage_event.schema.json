@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repodossier.dev/contracts/stage_event.schema.json",
+  "title": "StageEvent",
+  "description": "Live progress event published by the Python Engine to Redis Pub/Sub (runs:events) and relayed over SSE by NestJS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "stage",
+    "status",
+    "progress_pct",
+    "message",
+    "timestamp"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "cloning",
+        "indexing",
+        "cartographer",
+        "module_decomposition",
+        "roadmap",
+        "verifying",
+        "snapshot_ready",
+        "jd_analysis",
+        "alignment",
+        "interview_coach",
+        "rendering",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["started", "in_progress", "completed", "warning", "failed"]
+    },
+    "progress_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "message": { "type": "string" },
+    "detail": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "description": "Optional counters such as { completed_modules: 3, total_modules: 6 }."
+    },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

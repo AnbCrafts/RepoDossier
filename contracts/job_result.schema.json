@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repodossier.dev/contracts/job_result.schema.json",
+  "title": "JobResult",
+  "description": "Final run outcome emitted by Python Engine to Redis Streams (runs:results). ONLY NestJS consumes this and writes to PostgreSQL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "status",
+    "pipeline_version",
+    "metrics",
+    "finished_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "failed", "cancelled"]
+    },
+    "pipeline_version": { "type": "string" },
+    "resolved_commit_sha": { "type": ["string", "null"] },
+    "snapshot": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["verified_project_s3_key", "inventory_s3_key", "source_fidelity"],
+      "properties": {
+        "source_fidelity": { "type": "string", "enum": ["repo", "markdown_only"] },
+        "inventory_s3_key": { "type": "string" },
+        "verified_project_s3_key": { "type": "string" },
+        "cache_hit": { "type": "boolean", "default": false },
+        "summary_stats": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "artifacts": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["report_json_s3_key", "md_zip_s3_key", "is_watermarked"],
+      "properties": {
+        "report_json_s3_key": { "type": "string" },
+        "md_zip_s3_key": { "type": "string" },
+        "is_watermarked": { "type": "boolean" }
+      }
+    },
+    "match_summary": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Honest evidence counts (no opaque percentage scores).",
+      "properties": {
+        "direct": { "type": "integer", "minimum": 0 },
+        "transferable": { "type": "integer", "minimum": 0 },
+        "partial": { "type": "integer", "minimum": 0 },
+        "missing": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["direct", "transferable", "partial", "missing"]
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable", "refund_credit"],
+      "properties": {
+        "code": { "type": "string" },
+        "stage": { "type": ["string", "null"] },
+        "message": { "type": "string" },
+        "retryable": { "type": "boolean" },
+        "refund_credit": { "type": "boolean" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration_ms", "input_tokens", "output_tokens", "estimated_cost_usd"],
+      "properties": {
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "cached_tokens": { "type": "integer", "minimum": 0, "default": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "estimated_cost_usd": { "type": "number", "minimum": 0 },
+        "invalid_paths_caught": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "finished_at": { "type": "string", "format": "date-time" }
+  }
+}

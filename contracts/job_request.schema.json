@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repodossier.dev/contracts/job_request.schema.json",
+  "title": "JobRequest",
+  "description": "Self-contained job payload published by NestJS to Redis Streams (runs:jobs) for the Python Engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "idempotency_key",
+    "pipeline_version",
+    "mode",
+    "perspective",
+    "source",
+    "limits",
+    "output",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "pipeline_version": { "type": "string", "minLength": 1 },
+    "mode": {
+      "type": "string",
+      "enum": ["mode_a", "mode_b"]
+    },
+    "perspective": {
+      "type": "string",
+      "enum": ["candidate", "interviewer"]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_type", "source_fidelity"],
+      "properties": {
+        "source_type": { "type": "string", "enum": ["github", "zip", "markdown"] },
+        "source_fidelity": { "type": "string", "enum": ["repo", "markdown_only"] },
+        "repo_url": { "type": ["string", "null"], "format": "uri" },
+        "branch": { "type": ["string", "null"] },
+        "commit_sha": { "type": ["string", "null"] },
+        "upload_s3_key": { "type": ["string", "null"] },
+        "clone_token": {
+          "type": ["string", "null"],
+          "description": "Short-lived read-only token for private repos. NEVER log or persist."
+        },
+        "cached_snapshot_s3_key": {
+          "type": ["string", "null"],
+          "description": "If set, Python skips Stages 3-8 and loads verified_project.json directly."
+        }
+      }
+    },
+    "jd": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "jd_id": { "type": "string", "format": "uuid" },
+        "input_type": { "type": "string", "enum": ["text", "txt", "pdf"] },
+        "text_s3_key": { "type": "string" }
+      },
+      "required": ["jd_id", "input_type", "text_s3_key"]
+    },
+    "user_context": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "contribution_type": { "type": "string", "enum": ["solo", "team", "specific_modules"] },
+        "author_filter": { "type": ["string", "null"] },
+        "interview_round": { "type": "string", "enum": ["screen", "technical_deep_dive", "system_design", "mixed"] },
+        "target_seniority": { "type": ["string", "null"], "enum": ["intern", "junior", "mid", "senior", "staff", null] },
+        "output_language": { "type": "string", "default": "English" }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_clone_size_mb", "max_files_analyzed", "max_run_cost_usd", "watermark_output"],
+      "properties": {
+        "max_clone_size_mb": { "type": "integer", "minimum": 1 },
+        "max_files_analyzed": { "type": "integer", "minimum": 1 },
+        "max_single_file_kb": { "type": "integer", "minimum": 1, "default": 200 },
+        "max_run_cost_usd": { "type": "number", "exclusiveMinimum": 0 },
+        "max_questions_per_tier": { "type": "integer", "minimum": 1, "default": 5 },
+        "watermark_output": { "type": "boolean" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_prefix", "run_prefix"],
+      "properties": {
+        "snapshot_prefix": { "type": "string", "minLength": 1 },
+        "run_prefix": { "type": "string", "minLength": 1 }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}
