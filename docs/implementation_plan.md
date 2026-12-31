@@ -9,12 +9,12 @@
 
 ## 1. Overall Progress Dashboard
 
-**Overall Completion:** `10%` (`[█░░░░░░░░░]`) — *M0 Complete! M1 in progress (`15%`).*
+**Overall Completion:** `12%` (`[█░░░░░░░░░]`) — *M0 Complete! M1 at `60%` (`ingestion/` DONE!).*
 
 | Module | Name | Est. Hours | Target Week | Status | Completion |
 | :--- | :--- | :---: | :---: | :--- | :---: |
 | **M0** | Foundation, Structure & Shared Contracts | 10 hrs | Week 1 | `Done` | `100%` |
-| **M1** | Safe Ingestion, Static Indexer & PDF Parser (`ai/core/`) | 20 hrs | Weeks 1–2 | `In Progress` | `20%` |
+| **M1** | Safe Ingestion, Static Indexer & PDF Parser (`ai/core/`) | 20 hrs | Weeks 1–2 | `In Progress` | `60%` |
 | **M2** | LLM Adapter, Prompts & Mode A Pipeline (`ai/core/`) | 28 hrs | Weeks 3–4 | `Not Started` | `0%` |
 | **M3** | Mode B (JD/Interview) & Golden Evals *(Phase 0 Done)* | 20 hrs | Week 5 | `Not Started` | `0%` |
 | **M4** | Python Engine Service Wrapper (`ai/app/` — FastAPI + Redis Worker) | 15 hrs | Week 6 | `Not Started` | `0%` |
@@ -74,12 +74,12 @@ Working after a full day job breaks down when you waste the first 45 minutes dec
 
 ### M1 — Safe Ingestion, Static Repo Indexer & PDF Parser (`services/engine/core/`)
 - **Goal:** Turn any public GitHub URL, `.md` file, or JD PDF into clean, secret-free, structured ground-truth data — **zero LLM calls yet!**
-- **Hours:** `20 hrs` (Weeks 1–2) · **Completion:** `20%`
+- **Hours:** `20 hrs` (Weeks 1–2) · **Completion:** `60%`
 - **Tasks:**
   - [x] `[AI]` Define canonical `ai/core/schemas/inventory.py` Pydantic models (`FileEntry`, `Dependency`, `SymbolInfo`, `ImportEdge`, `MarkdownSection`, `RepoInventory`).
-  - [ ] `[YOU]` Build safe shallow `git clone` (`shell=False`, `--depth 1`, `--no-recurse-submodules`, size/timeout caps, `try...finally` cleanup) + anti-SSRF URL validator (`repo_fetcher.py`).
-  - [ ] `[YOU]` Implement `.gitignore`-aware filter (`pathspec`) + hard ignores (lockfiles, binaries, `node_modules`, large files) + file line numbering helper (`file_filter.py`).
-  - [ ] `[YOU]` Build secret redactor (drop `.env*`, mask regex + high-entropy keys → `[REDACTED_SECRET]`) (`secret_redactor.py`).
+  - [x] `[YOU]` Build safe shallow `git clone` (`shell=False`, `--depth 1`, `--no-recurse-submodules`, size/timeout caps, `try...finally` cleanup) + anti-SSRF URL validator (`repo_fetcher.py`) + 18 attack/reliability unit tests passing!
+  - [x] `[YOU]` Implement `.gitignore`-aware filter (`pathspec`) + hard ignores (lockfiles, binaries, `node_modules`, large files) + file line numbering helper (`file_filter.py`) + unit tests passing!
+  - [x] `[YOU]` Build secret redactor (drop `.env*`, mask regex + high-entropy keys → `[REDACTED_SECRET]`) (`secret_redactor.py`) + unit tests passing!
   - [ ] `[BOTH]` Write manifest parsers (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Dockerfile`).
   - [ ] `[YOU]` Integrate `tree-sitter` (JS/TS + Python) extracting symbols/imports/routes + graceful fallback for unsupported langs.
   - [ ] `[YOU]` Build `networkx` directed import graph, central-file ranking, cycle detection & topological ordering hint.
@@ -217,3 +217,6 @@ After every meaningful session or milestone:
 | 2026-12-30 | M0 | — | Initialized `client/` (Next 16), `server/` (Nest 12 + Prisma), `ai/` (venv + FastAPI); root `.gitignore`; `.env`/`.env.example`; scaffolded 43 folders; created 4 `contracts/*.schema.json` files | `[YOU]` install remaining `ai/` packages + commit M0 |
 | 2026-12-30 | M0 | — | Installed all `ai/` pipeline deps (`94` locked in `requirements.txt`, Python 3.14 wheels clean!); reviewed `contracts/` + `ajv`/`jsonschema` | `[YOU]` commit & push M0 → start **M1** |
 | 2026-12-30 | M0 → M1 | — | M0 committed! Added `folder_structure_guide.md`, `schemas/inventory.py`, `ingestion/pdf_parser.py`, `ingestion/md_parser.py`, and `tests/test_doc_parsers.py` | `[YOU]` build `repo_fetcher.py` (safe `git clone` + anti-SSRF) & `file_filter.py` |
+| 2026-12-31 | M1 | — | Typed `ingestion/repo_fetcher.py` (fixed 4 import typos during review), added `test_repo_fetcher.py` (**24/24 pytest passing**) | `[YOU]` type `secret_redactor.py` & `file_filter.py` |
+| 2026-12-31 | M1 | — | Typed `ingestion/secret_redactor.py` (**zero typos!**), added `test_secret_redactor.py` | `[YOU]` type `file_filter.py` → finish `ingestion/`! |
+| 2026-12-31 | M1 | — | Completed `ingestion/file_filter.py` + `test_file_filter.py` (**entire `ingestion/` package DONE!**) | `[BOTH]` build `static_analysis/manifest_parser.py` |
