@@ -9,12 +9,12 @@
 
 ## 1. Overall Progress Dashboard
 
-**Overall Completion:** `12%` (`[█░░░░░░░░░]`) — *M0 Complete! M1 at `60%` (`ingestion/` DONE!).*
+**Overall Completion:** `14%` (`[█░░░░░░░░░]`) — *M0 Complete! M1 at `80%` (`ast_extractor` DONE!).*
 
 | Module | Name | Est. Hours | Target Week | Status | Completion |
 | :--- | :--- | :---: | :---: | :--- | :---: |
 | **M0** | Foundation, Structure & Shared Contracts | 10 hrs | Week 1 | `Done` | `100%` |
-| **M1** | Safe Ingestion, Static Indexer & PDF Parser (`ai/core/`) | 20 hrs | Weeks 1–2 | `In Progress` | `60%` |
+| **M1** | Safe Ingestion, Static Indexer & PDF Parser (`ai/core/`) | 20 hrs | Weeks 1–2 | `In Progress` | `80%` |
 | **M2** | LLM Adapter, Prompts & Mode A Pipeline (`ai/core/`) | 28 hrs | Weeks 3–4 | `Not Started` | `0%` |
 | **M3** | Mode B (JD/Interview) & Golden Evals *(Phase 0 Done)* | 20 hrs | Week 5 | `Not Started` | `0%` |
 | **M4** | Python Engine Service Wrapper (`ai/app/` — FastAPI + Redis Worker) | 15 hrs | Week 6 | `Not Started` | `0%` |
@@ -74,14 +74,14 @@ Working after a full day job breaks down when you waste the first 45 minutes dec
 
 ### M1 — Safe Ingestion, Static Repo Indexer & PDF Parser (`services/engine/core/`)
 - **Goal:** Turn any public GitHub URL, `.md` file, or JD PDF into clean, secret-free, structured ground-truth data — **zero LLM calls yet!**
-- **Hours:** `20 hrs` (Weeks 1–2) · **Completion:** `60%`
+- **Hours:** `20 hrs` (Weeks 1–2) · **Completion:** `80%`
 - **Tasks:**
   - [x] `[AI]` Define canonical `ai/core/schemas/inventory.py` Pydantic models (`FileEntry`, `Dependency`, `SymbolInfo`, `ImportEdge`, `MarkdownSection`, `RepoInventory`).
   - [x] `[YOU]` Build safe shallow `git clone` (`shell=False`, `--depth 1`, `--no-recurse-submodules`, size/timeout caps, `try...finally` cleanup) + anti-SSRF URL validator (`repo_fetcher.py`) + 18 attack/reliability unit tests passing!
   - [x] `[YOU]` Implement `.gitignore`-aware filter (`pathspec`) + hard ignores (lockfiles, binaries, `node_modules`, large files) + file line numbering helper (`file_filter.py`) + unit tests passing!
   - [x] `[YOU]` Build secret redactor (drop `.env*`, mask regex + high-entropy keys → `[REDACTED_SECRET]`) (`secret_redactor.py`) + unit tests passing!
-  - [ ] `[BOTH]` Write manifest parsers (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Dockerfile`).
-  - [ ] `[YOU]` Integrate `tree-sitter` (JS/TS + Python) extracting symbols/imports/routes + graceful fallback for unsupported langs.
+  - [x] `[BOTH]` Write manifest parsers (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Dockerfile`) + unit tests passing!
+  - [x] `[YOU]` Integrate `tree-sitter` (JS/TS + Python) extracting symbols/imports/routes + graceful fallback for unsupported langs (`ast_extractor.py`) + unit tests passing!
   - [ ] `[YOU]` Build `networkx` directed import graph, central-file ranking, cycle detection & topological ordering hint.
   - [x] `[AI]` Add `ingestion/pdf_parser.py` (`PyMuPDF`, `is_scanned_warning`, edge stripping, caps) + `ingestion/md_parser.py` (`mistune` AST splitter) + unit tests (`test_doc_parsers.py`).
   - [ ] `[AI]` Create tiny unit-test fixture repos (TS, Python, secret-leak repo, Zip-Slip test) + `pytest` suite (`U1–U4`, `U8`, `S2–S3`).
@@ -220,3 +220,5 @@ After every meaningful session or milestone:
 | 2026-12-31 | M1 | — | Typed `ingestion/repo_fetcher.py` (fixed 4 import typos during review), added `test_repo_fetcher.py` (**24/24 pytest passing**) | `[YOU]` type `secret_redactor.py` & `file_filter.py` |
 | 2026-12-31 | M1 | — | Typed `ingestion/secret_redactor.py` (**zero typos!**), added `test_secret_redactor.py` | `[YOU]` type `file_filter.py` → finish `ingestion/`! |
 | 2026-12-31 | M1 | — | Completed `ingestion/file_filter.py` + `test_file_filter.py` (**entire `ingestion/` package DONE!**) | `[BOTH]` build `static_analysis/manifest_parser.py` |
+| 2027-01-01 | M1 | — | Pushed ingestion layer; reviewed `manifest_parser.py` (**zero typos!**) + added `test_manifest_parser.py` | `[YOU]` type `ast_extractor.py` (`tree-sitter`) & `graph_builder.py` (`networkx`) |
+| 2027-01-01 | M1 | — | Completed `static_analysis/ast_extractor.py` (`tree-sitter`) + `test_ast_extractor.py` | `[YOU]` type `graph_builder.py` (`networkx`) + wire `cli.py inspect`! |
